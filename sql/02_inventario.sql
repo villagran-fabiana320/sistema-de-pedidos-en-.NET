@@ -66,9 +66,9 @@ CREATE TABLE IF NOT EXISTS inventario.mensajes_procesados (
 -- =====================================================================
 INSERT INTO inventario.productos (producto_id, nombre, precio, stock_disponible)
 VALUES
-    ('P-001', 'Notebook 15 pulgadas',      450000.00, 10),
-    ('P-002', 'Mouse inalámbrico',           8500.00, 50),
-    ('P-003', 'Teclado mecánico',           35000.00, 30),
-    ('P-004', 'Monitor 24 pulgadas',       120000.00, 15),
-    ('P-005', 'Auriculares bluetooth',      25000.00, 40)
+    ('P001', 'Teclado mecánico',     45000.00, 10),
+    ('P002', 'Mouse inalámbrico',    18000.00, 20),
+    ('P003', 'Monitor 24"',         210000.00,  5),
+    ('P004', 'Auriculares',          32000.00,  8),
+    ('P005', 'Notebook',            950000.00,  2)
 ON CONFLICT (producto_id) DO NOTHING;
