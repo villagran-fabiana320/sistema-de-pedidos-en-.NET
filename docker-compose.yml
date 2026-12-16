@@ -10,12 +10,95 @@ services:
     volumes:
       - ./sql:/docker-entrypoint-initdb.d
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tienda -d tiendanorte"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   rabbitmq:
     image: rabbitmq:3.13-management
     ports:
       - "5672:5672"
       - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  pedidos-api:
+    build:
+      context: .
+      args:
+        PROJECT: Pedidos.Api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=tiendanorte;Username=tienda;Password=tienda_dev
+      RabbitMq__Host: rabbitmq
+    ports:
+      - "5086:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  inventario:
+    build:
+      context: .
+      args:
+        PROJECT: Inventario.Service
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=tiendanorte;Username=tienda;Password=tienda_dev
+      RabbitMq__Host: rabbitmq
+    ports:
+      - "5129:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  pagos:
+    build:
+      context: .
+      args:
+        PROJECT: Pagos.Service
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=tiendanorte;Username=tienda;Password=tienda_dev
+      RabbitMq__Host: rabbitmq
+    ports:
+      - "5173:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  logistica:
+    build:
+      context: .
+      args:
+        PROJECT: Logistica.Service
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=tiendanorte;Username=tienda;Password=tienda_dev
+      RabbitMq__Host: rabbitmq
+    ports:
+      - "5280:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
 
 volumes:
   pgdata:
